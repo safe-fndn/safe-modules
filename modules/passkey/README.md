@@ -57,6 +57,27 @@ P256.Verifiers = P256.Verifiers.wrap(
 );
 ```
 
+#### Choosing `verifiers` per chain
+
+If the precompile part of `verifiers` is non-zero, every verification first does a `STATICCALL` to that address, and the fallback verifier is only called if that call does not return a successful result. If the precompile part is `0`, the precompile call is skipped and only the fallback verifier is called.
+
+- Chains where the P-256 precompile is available at `0x0100` ([RIP-7212](https://github.com/ethereum/RIPs/blob/master/RIPS/rip-7212.md), [EIP-7951](https://eips.ethereum.org/EIPS/eip-7951)): use `0x0100` as the precompile together with a fallback verifier.
+- Chains without the P-256 precompile: use `0x0000` as the precompile together with a fallback verifier. With `0x0100` configured on such a chain, signatures still verify through the fallback, but validation then calls an address without code, which ERC-4337 bundlers enforcing the [ERC-7562](https://eips.ethereum.org/EIPS/eip-7562) validation rules reject (rules `OP-041` and `OP-062`).
+
+Note that `verifiers` is part of the signer address computed by `SafeWebAuthnSignerFactory` and cannot be changed once the signer is deployed. A signer created with a `0x0000` precompile keeps using only the fallback verifier if the chain enables the precompile later.
+
+For example, with the Daimo P-256 verifier as the fallback:
+
+```solidity
+address daimoVerifier = ...;
+
+// Chains with the P-256 precompile at 0x0100:
+P256.Verifiers withPrecompile = P256.Verifiers.wrap((uint176(0x0100) << 160) + uint176(uint160(daimoVerifier)));
+
+// Chains without the P-256 precompile (fallback verifier only):
+P256.Verifiers fallbackOnly = P256.Verifiers.wrap(uint176(uint160(daimoVerifier)));
+```
+
 ## Usage
 
 ### Install Requirements With NPM:

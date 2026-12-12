@@ -100,6 +100,35 @@ describe('P256', function () {
       }
     })
 
+    it('Should not call the precompile when its address is zero', async function () {
+      const { precompile, verifier, p256Lib, account } = await setupTests()
+
+      // Replace the code at 0x0100 with a verifier that accepts any input, so that any call made to
+      // that address would cause verification to succeed.
+      const DummyP256Verifier = await ethers.getContractFactory('DummyP256Verifier')
+      const dummyVerifier = await DummyP256Verifier.deploy()
+      await setCode(await precompile.getAddress(), await ethers.provider.getCode(dummyVerifier))
+
+      const fallbackOnly = BigInt(ethers.solidityPacked(['uint16', 'address'], [0x0000, await verifier.getAddress()]))
+      const withPrecompile = BigInt(ethers.solidityPacked(['uint16', 'address'], [0x0100, await verifier.getAddress()]))
+
+      const message = ethers.id('hello passkeys')
+      const { r, s } = account.sign(message)
+      const { x, y } = account.publicKey
+
+      // A valid signature is accepted by the fallback verifier alone.
+      expect(await p256Lib.verifySignatureWithVerifiers(fallbackOnly, message, r, s, x, y)).to.be.true
+      expect(await p256Lib.verifySignatureWithVerifiersAllowMalleability(fallbackOnly, message, r, s, x, y)).to.be.true
+
+      // An invalid signature is rejected, so the accept-all code at 0x0100 was never called.
+      expect(await p256Lib.verifySignatureWithVerifiers(fallbackOnly, ethers.ZeroHash, 1, 2, 3, 4)).to.be.false
+      expect(await p256Lib.verifySignatureWithVerifiersAllowMalleability(fallbackOnly, ethers.ZeroHash, 1, 2, 3, 4)).to.be.false
+
+      // For comparison, with 0x0100 configured the same invalid signature is accepted by the code at 0x0100.
+      expect(await p256Lib.verifySignatureWithVerifiers(withPrecompile, ethers.ZeroHash, 1, 2, 3, 4)).to.be.true
+      expect(await p256Lib.verifySignatureWithVerifiersAllowMalleability(withPrecompile, ethers.ZeroHash, 1, 2, 3, 4)).to.be.true
+    })
+
     it('Should fallback to Solidity verifier when precompile fails', async function () {
       const { precompile, verifiers, p256Lib, account } = await setupTests()
 
