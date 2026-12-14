@@ -8,6 +8,12 @@ The Safe team maintains a snapshot of the code that was evaluated at [safe-fndn/
 
 Development of this module is done by the Candide Labs teams, and this package only re-exports the contracts and contains scripts to deterministically deploy. As such, please engage with the developers directly in the [candidelabs/candide-contracts](https://github.com/candidelabs/candide-contracts) repository, as we do not accept external contributions to the contracts here.
 
+## Guardian Keys
+
+Guardians confirm a recovery either by calling the module directly, or with signatures that are checked with OpenZeppelin's [`SignatureChecker`](https://docs.openzeppelin.com/contracts/4.x/api/utils#SignatureChecker). It first tries to recover an ECDSA signer and then falls back to [ERC-1271](https://eips.ethereum.org/EIPS/eip-1271) contract signatures. ECDSA signatures over secp256k1 are no longer considered secure, so guardian ECDSA keys should not be considered secure either.
+
+A recovery can only be finalized once its recovery period has passed (see [Custom Recovery Period](#custom-recovery-period)). Until it is finalized, the Safe can cancel it by calling `cancelRecovery` on the module, for example with a transaction from its owners.
+
 ## Usage
 
 ### Install Requirements With PNPM:
