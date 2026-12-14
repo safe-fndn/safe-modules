@@ -4,6 +4,10 @@ This changelog only contains changes starting from version 0.1.1
 
 # Unreleased
 
+## Expected addresses
+
+- `AllowanceModule` at `TBD`
+
 ## Changes
 
 ### Security
@@ -19,6 +23,12 @@ This is a **breaking change** for delegates that are externally owned accounts a
 #### Add Contract Signature Support
 
 Delegates can now be contracts that authorize transfers with [ERC-1271](https://eips.ethereum.org/EIPS/eip-1271) signatures. `executeAllowanceTransfer` accepts a single contract signature (`v == 0`) in the [Safe signature format](https://docs.safe.global/advanced/smart-account-signatures): `r` is the signer contract, `s` is `65`, and the 65-byte static part is directly followed by the length-prefixed signature bytes, without padding. The signer contract's `isValidSignature(bytes32,bytes)` is called with the EIP-712 transfer hash, and must return `0x1626ba7e`. Contract signatures previously reverted.
+
+#### Deploy with the EIP-7997 Deterministic Deployment Factory
+
+The contracts are now deployed with the [EIP-7997](https://eips.ethereum.org/EIPS/eip-7997) deterministic deployment factory (`0x4e59b44847b379578588920cA78FbF26c0B4956C`) instead of the [Safe Singleton Factory](https://github.com/safe-global/safe-singleton-factory). The Safe Singleton Factory is deployed to each new network with a transaction signed by a secp256k1 key, so whoever controls that key, or can forge its signatures, can deploy different code to the expected addresses on networks where the factory doesn't exist yet. The deployment task refuses to deploy unless the code at the factory address is the runtime code required by EIP-7997. It doesn't deploy the factory itself on networks where it doesn't exist yet, since the factory's keyless deployment transaction is also signed with secp256k1.
+
+This changes the address of the `AllowanceModule`, even for unchanged contract code.
 
 # Version 1.0.0
 
