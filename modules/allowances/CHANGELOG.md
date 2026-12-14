@@ -2,6 +2,16 @@
 
 This changelog only contains changes starting from version 0.1.1
 
+# Unreleased
+
+## Changes
+
+### General
+
+#### Add Contract Signature Support
+
+Delegates can now be contracts that authorize transfers with [ERC-1271](https://eips.ethereum.org/EIPS/eip-1271) signatures. `executeAllowanceTransfer` accepts a single contract signature (`v == 0`) in the [Safe signature format](https://docs.safe.global/advanced/smart-account-signatures): `r` is the signer contract, `s` is `65`, and the 65-byte static part is directly followed by the length-prefixed signature bytes, without padding. The signer contract's `isValidSignature(bytes32,bytes)` is called with the EIP-712 transfer hash, and must return `0x1626ba7e`. Contract signatures previously reverted.
+
 # Version 1.0.0
 
 ## Compiler settings
