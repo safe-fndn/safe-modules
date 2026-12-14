@@ -10,7 +10,7 @@ Recent findings from major AI labs suggest that P-256 should no longer be consid
 
 1. **Remove passkey support.** The passkey module (and its example) is P-256 only and cannot be made secure, so we remove it instead of continuing to maintain it.
 2. **Allowances: remove ECDSA delegate signatures.** Delegates authorize only by calling the module directly.
-3. **Recovery: document ECDSA guardian keys.** The fix itself (EIP-1271-only guardian signatures) belongs in `candide-contracts`, and we are asking the Candide team to make it. Until then, we only document the situation. Once their change lands, we bump the pinned commit.
+3. **Recovery: document ECDSA guardian keys.** The fix itself (EIP-1271-only guardian signatures) belongs in `candide-contracts`, and we are asking the Candide team to make it. This epic only documents the situation. Bumping the pinned commit is out of scope here, because there is no date yet for the upstream change.
 4. **4337: document, and test with leanSPHINCS signatures.** Document what the module does and doesn't cover. Check that Safes with `LeanSphincsSigner` owners (from `safe-smart-account` v1.6.0) work end to end, and measure gas.
 5. **Deployments: move from the Safe Singleton Factory to the EIP-7997 factory** (`0x4e59b44847b379578588920cA78FbF26c0B4956C`) for the maintained packages.
 
@@ -31,7 +31,6 @@ Documentation wording rule for every phase: be factual about what was found, and
 - **Deprecating passkey instead of removing it:** rejected. Keeping unsupported code in the tree, with its CI and Certora jobs, costs us maintenance for no benefit.
 - **Supporting EIP-1271 delegates (`v == 0`) in the allowance module:** that would let a `LeanSphincsSigner` be a delegate directly. It isn't required here, so it's left as a possible follow-up.
 - **Patching `SocialRecoveryModule` in this repo:** rejected. Upstream owns the contract.
-- **One deployment PR for all packages:** rejected. The packages are versioned and released separately, so it's one PR per package.
 
 ---
 
@@ -50,7 +49,6 @@ Documentation wording rule for every phase: be factual about what was found, and
 
 ### Recovery
 - README and CHANGELOG: guardian signatures are checked with `SignatureChecker` (ECDSA first, then EIP-1271), so ECDSA guardian keys should not be considered secure under these findings. Recovery is delayed, and during the delay the Safe's owners can cancel a recovery they didn't intend.
-- Later: bump `candide-contracts` in `modules/recovery/package.json` to the upstream commit that accepts only EIP-1271 guardian signatures, and update the docs to match.
 
 ### 4337
 - Docs (README and `docs/`): user operations run through the module path, so transaction guards don't apply to them. Signatures are validated with `Safe.checkSignatures`, so ECDSA and P-256 owner signatures should not be considered secure.
@@ -70,13 +68,17 @@ Documentation wording rule for every phase: be factual about what was found, and
 
 ## Implementation Phases
 
-Phases 1, 2, 3, 4, 9, 10 and 11 are independent of each other and can run in parallel. Phases 5–8 are blocked on a `safe-smart-account` v1.6.0 pre-release. Phase 12 is blocked on the upstream `candide-contracts` change.
+The work is split into **independent PRs** (Phases 1–5), a **4337 side stack** (Phases S1–S2), and a final cleanup (Phase 6).
+
+- **Phases 1–5:** each PR branches directly off `main`, with no stacking, so they can be reviewed and merged in any order.
+- **4337 side stack:** S1 branches off `main`, and S2 is stacked on S1. It depends on a `safe-smart-account` v1.6.0 pre-release, and minor changes to those contracts are still expected. The PRs can therefore be opened and reviewed early, then updated and merged once v1.6.0 settles, without holding up Phases 1–5.
+- **Phase 6:** after everything else has merged.
 
 ### Phase 1: Remove passkey (PR)
 Everything listed under *Passkey removal*. The diff is large, but almost all of it is deletions.
 
 ### Phase 2: Allowances: remove ECDSA delegate signatures (PR)
-The contract change, test updates, CHANGELOG and README. Release it together with Phase 10 as one new module version.
+The contract change, test updates, CHANGELOG and README. Release it together with Phase 5 as one new module version.
 
 ### Phase 3: Recovery: document ECDSA guardian keys (PR)
 Docs only: README and CHANGELOG.
@@ -84,26 +86,19 @@ Docs only: README and CHANGELOG.
 ### Phase 4: 4337: document the module path and signature validation (PR)
 Docs only: README and `docs/`.
 
-### Phase 5: 4337: add the `safe-smart-account` v1.6.0 dev dependency (PR)
-Dependency bump only. *Blocked on the v1.6.0 pre-release.*
+### Phase 5: Deploy via EIP-7997 (PR)
+One PR covering 4337, allowances and recovery: the config change, the factory code-hash check, and the new expected addresses.
 
-### Phase 6: 4337: leanSPHINCS E2E test (PR)
-Threshold 1 and 2, the signature-length check, and bundler acceptance. *Depends on Phase 5.*
+### Phase 6: Remove this epic (PR)
+Delete `epics/2026_12_14_pqai_readiness.md`. *Waits for Phases 1–5 and the 4337 side stack.*
 
-### Phase 7: 4337: leanSPHINCS gas benchmarks and recommended limits (PR)
-*Depends on Phase 5. Can run in parallel with Phase 6.*
+### Phase S1: 4337: leanSPHINCS E2E test (PR, side stack off `main`)
+- Add the `safe-smart-account` v1.6.0 (pre-)release dev dependency.
+- Add an E2E test with Safes owned by `LeanSphincsSigner`s, threshold 1 and 2. It covers the signature-length check and bundler acceptance.
+- Fix the contract-signature encoding helpers (`modules/4337/src/utils`, `packages/4337-provider`) if the test shows they encode large `v == 0` dynamic parts incorrectly.
 
-### Phase 8: 4337: fix contract-signature encoding helpers (PR, only if needed)
-*Depends on Phase 6.* Dropped if Phase 6 shows the helpers are correct.
-
-### Phases 9–11: Deploy via EIP-7997 (one PR each for 4337, allowances, recovery)
-The config change, the factory code-hash check, and the new expected addresses.
-
-### Phase 12: Recovery: bump `candide-contracts` (PR)
-*Blocked on the upstream change.* Bump the pinned commit and update the Phase 3 docs.
-
-### Phase 13: Remove this epic (PR)
-Delete `epics/2026_12_14_pqai_readiness.md`.
+### Phase S2: 4337: leanSPHINCS gas benchmarks and recommended limits (PR, on top of S1)
+Gas benchmarks under `test/gas` for 1 and 2 leanSPHINCS owners, and the recommended limits documented from the results.
 
 ---
 
@@ -112,6 +107,6 @@ Delete `epics/2026_12_14_pqai_readiness.md`.
 - **Assumption:** secp256k1 is as weak as P-256 is suggested to be. Hashes stay secure.
 - **Assumption:** in Safe v1.6.0, `LeanSphincsSigner` signatures are 5646 bytes and are passed as Safe contract signatures (`v == 0`). Per-owner signature type masks are not shipping in v1.6.0.
 - **Maintainer actions, not done in these PRs:** `npm deprecate` the published passkey package(s), and handle any passkey entries in the deployments repo.
-- **Open:** when the Candide team will ship EIP-1271-only guardian signatures.
+- **Out of scope:** bumping `candide-contracts` to EIP-1271-only guardian signatures. There is no date yet for the upstream change, so it will be a separate follow-up PR.
 - **Open:** whether the EIP-7997 factory is available (as a predeploy or already deployed) on every chain where these modules are currently deployed.
-- **Open:** which version number to use for the breaking allowances release (Phases 2 and 10).
+- **Open:** which version number to use for the breaking allowances release (Phases 2 and 5).
