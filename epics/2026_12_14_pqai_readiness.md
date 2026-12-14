@@ -102,6 +102,16 @@ Gas benchmarks under `test/gas` for 1 and 2 leanSPHINCS owners, and the recommen
 
 ---
 
+## Deviations
+
+Changes that came up during implementation. Where they conflict with the rest of this specification, these entries win.
+
+### Phase 1
+
+- No removal note in the README or a CHANGELOG: the README only loses the two links, and the removal is recorded in git history. `LeanSphincsSigner` is not referenced anywhere in docs, because it is an unaudited contract.
+- No root config needed changes beyond the README, the lockfile and the three workflows. The ignore lists use workspace globs, and no other file referenced passkey.
+- Regenerating `pnpm-lock.yaml` also adds `optional: true` to a few packages that are now only reached through optional peers (`@swc/counter`, `@swc/types`, `@types/estree`, `@types/prop-types`, `@types/react`, `csstype`, `rollup`). No versions changed.
+
 ## Open Questions and Assumptions
 
 - **Assumption:** secp256k1 is as weak as P-256 is suggested to be. Hashes stay secure.
