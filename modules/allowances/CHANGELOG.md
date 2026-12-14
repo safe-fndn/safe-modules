@@ -6,6 +6,14 @@ This changelog only contains changes starting from version 0.1.1
 
 ## Changes
 
+### Security
+
+#### Remove ECDSA Delegate Signatures
+
+ECDSA signatures over secp256k1 are no longer considered secure, so the module no longer accepts them from delegates: ECDSA (`v == 27` or `v == 28`) and `eth_sign` (`v > 30`) signatures to `executeAllowanceTransfer` now revert, as does any `v` other than `0` or `1`. Delegates can instead authorize transfers with a contract signature (`v == 0`, see below), or by calling the module directly (i.e. `msg.sender`) with an empty signature or a 65-byte signature with `v == 1`.
+
+This is a **breaking change** for delegates that are externally owned accounts and authorized transfers with signatures submitted by another account: they must now call the module themselves.
+
 ### General
 
 #### Add Contract Signature Support

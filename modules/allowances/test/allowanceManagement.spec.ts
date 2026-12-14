@@ -427,7 +427,7 @@ describe('AllowanceModule allowanceManagement', () => {
   })
 
   it('Use allowance with payment in same token', async () => {
-    const { safe, allowanceModule, token, owner, alice, bob, charlie } = await setupTests()
+    const { safe, allowanceModule, token, owner, alice, bob } = await setupTests()
 
     const safeAddress = await safe.getAddress()
     const tokenAddress = await token.getAddress()
@@ -440,9 +440,9 @@ describe('AllowanceModule allowanceManagement', () => {
 
     expect(1000).to.equal(await token.balanceOf(safeAddress))
     expect(0).to.equal(await token.balanceOf(bob.address))
-    expect(0).to.equal(await token.balanceOf(charlie.address))
+    expect(0).to.equal(await token.balanceOf(alice.address))
 
-    await execAllowanceTransfer(allowanceModule.connect(charlie), {
+    await execAllowanceTransfer(allowanceModule, {
       safe: safeAddress,
       token: tokenAddress,
       to: bob.address,
@@ -454,14 +454,14 @@ describe('AllowanceModule allowanceManagement', () => {
 
     expect(await token.balanceOf(safeAddress)).to.equal(900)
     expect(await token.balanceOf(bob.address)).to.equal(99)
-    expect(await token.balanceOf(charlie.address)).to.equal(1)
+    expect(await token.balanceOf(alice.address)).to.equal(1)
 
     const [, spent] = await allowanceModule.getTokenAllowance(safeAddress, alice.address, tokenAddress)
     expect(spent).to.equal(100)
   })
 
   it('Use allowance with payment in different token', async () => {
-    const { safe, allowanceModule, token, owner, alice, bob, charlie } = await setupTests()
+    const { safe, allowanceModule, token, owner, alice, bob } = await setupTests()
 
     const safeAddress = await safe.getAddress()
     const tokenAddress = await token.getAddress()
@@ -483,9 +483,9 @@ describe('AllowanceModule allowanceManagement', () => {
 
     expect(1000).to.equal(await token.balanceOf(safeAddress))
     expect(0).to.equal(await token.balanceOf(bob.address))
-    expect(0).to.equal(await paymentToken.balanceOf(charlie.address))
+    expect(0).to.equal(await paymentToken.balanceOf(alice.address))
 
-    await execAllowanceTransfer(allowanceModule.connect(charlie), {
+    await execAllowanceTransfer(allowanceModule, {
       safe: safeAddress,
       token: tokenAddress,
       to: bob.address,
@@ -501,7 +501,7 @@ describe('AllowanceModule allowanceManagement', () => {
   })
 
   it('Revert when total of payment and transfer amount exceeds allowance', async () => {
-    const { safe, allowanceModule, token, owner, alice, bob, charlie } = await setupTests()
+    const { safe, allowanceModule, token, owner, alice, bob } = await setupTests()
 
     const safeAddress = await safe.getAddress()
     const tokenAddress = await token.getAddress()
@@ -514,10 +514,10 @@ describe('AllowanceModule allowanceManagement', () => {
 
     expect(1000).to.equal(await token.balanceOf(safeAddress))
     expect(0).to.equal(await token.balanceOf(bob.address))
-    expect(0).to.equal(await token.balanceOf(charlie.address))
+    expect(0).to.equal(await token.balanceOf(alice.address))
 
     await expect(
-      execAllowanceTransfer(allowanceModule.connect(charlie), {
+      execAllowanceTransfer(allowanceModule, {
         safe: safeAddress,
         token: tokenAddress,
         to: bob.address,
@@ -530,6 +530,6 @@ describe('AllowanceModule allowanceManagement', () => {
 
     expect(await token.balanceOf(safeAddress)).to.equal(1000)
     expect(await token.balanceOf(bob.address)).to.equal(0)
-    expect(await token.balanceOf(charlie.address)).to.equal(0)
+    expect(await token.balanceOf(alice.address)).to.equal(0)
   })
 })

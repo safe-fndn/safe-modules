@@ -20,7 +20,9 @@ Note: calling `setAllowance` will not change the `spent` value of an allowance. 
 
 ## Transfer authorization
 
-Transfer are authorized by the delegates and must be within their allowance. To authorize a transfer the delegate must either generate a valid signature or be the `msg.sender` of the transaction. The allowance module uses the same [signature scheme as the Safe](https://docs.safe.global/advanced/smart-account-signatures), except that it only accepts exactly one signature and does not support approved hashes. Also if an empty signature is provided, or `v == 1`, the `msg.sender` is used instead.
+Transfers are authorized by the delegates and must be within their allowance. To authorize a transfer the delegate must either be the `msg.sender` of the transaction or, for delegates that are contracts, provide a valid contract signature. The allowance module uses the same [signature scheme as the Safe](https://docs.safe.global/advanced/smart-account-signatures), except that it only accepts exactly one signature, and only supports contract signatures (`v == 0`) and `msg.sender` signatures (`v == 1`). If an empty signature is provided, or `v == 1`, the `msg.sender` is used as the delegate. Every other signature reverts, including ECDSA (`v == 27` or `v == 28`) and `eth_sign` (`v > 30`) signatures.
+
+ECDSA signatures over secp256k1 are no longer considered secure, so the module no longer accepts them from delegates. See the [changelog](./CHANGELOG.md) for details.
 
 Delegates that are contracts can authorize transfers with an [ERC-1271](https://eips.ethereum.org/EIPS/eip-1271) contract signature (`v == 0`). As in the Safe, `r` is the signer contract address and `s` is the offset of the length-prefixed signature bytes. Since there is exactly one signature, `s` is always `65`: the 65-byte static part is directly followed by the 32-byte length and the signature bytes, without padding. The module calls `isValidSignature(bytes32,bytes)` on the signer contract with the EIP-712 transfer hash below, and the call must return `0x1626ba7e`. Only contract signatures can be longer than 65 bytes.
 

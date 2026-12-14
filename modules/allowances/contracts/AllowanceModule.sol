@@ -366,10 +366,9 @@ contract AllowanceModule is SignatureDecoder {
     ///      - `v == 0`: ERC-1271 contract signature, `r` is the signer contract address, `s` is 65,
     ///        and the 65-byte static part is directly followed by the length-prefixed contract
     ///        signature bytes, without padding;
-    ///      - `v == 1`: the caller (i.e. `msg.sender`) is the signer;
-    ///      - `v > 30`: `eth_sign` ECDSA signature;
-    ///      - otherwise: ECDSA signature over the EIP-712 transfer hash.
-    ///      Only contract signatures may be longer than 65 bytes.
+    ///      - `v == 1`: the caller (i.e. `msg.sender`) is the signer, the signature must be exactly
+    ///        65 bytes long.
+    ///      All other signatures revert.
     /// @param signature The encoded signature.
     /// @param transferHashData The transfer hash pre-image.
     /// @return owner The recovered signer.
@@ -385,27 +384,14 @@ contract AllowanceModule is SignatureDecoder {
         if (v == 0) {
             // If v is 0 then it is a contract signature
             owner = recoverContractSignature(signature, r, s, keccak256(transferHashData));
-        } else {
-            // All other signature types must be exactly as long as 1 encoded signature
+        } else if (v == 1) {
+            // Check that the provided signature data is exactly as long as 1 encoded signature
             require(signature.length == 65, "signatures.length == 65");
-            if (v == 1) {
-                // If v is 1 we also use msg.sender, this is so that we are compatible to the Safe signature scheme
-                owner = msg.sender;
-            } else if (v > 30) {
-                // To support eth_sign and similar we adjust v and hash the transferHashData with the Ethereum message prefix before applying ecrecover
-                owner = ecrecover(
-                    keccak256(abi.encodePacked("\x19Ethereum Signed Message:\n32", keccak256(transferHashData))),
-                    v - 4,
-                    r,
-                    s
-                );
-            } else {
-                // Use ecrecover with the messageHash for EOA signatures
-                owner = ecrecover(keccak256(transferHashData), v, r, s);
-            }
+            // If v is 1 we also use msg.sender, this is so that we are compatible to the Safe signature scheme
+            owner = msg.sender;
+        } else {
+            revert("v == 0 || v == 1");
         }
-        // 0 for the recovered owner indicates that an error happened.
-        require(owner != address(0), "owner != address(0)");
     }
 
     /// @dev Verifies an ERC-1271 contract signature in the Safe signature format. Since there is
