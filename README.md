@@ -6,12 +6,10 @@ This repository contains a collection of modules for the [Safe Smart Account](ht
 
 - [4337 Module](./modules/4337)
 - [Allowance Module](./modules/allowances)
-- [Passkey](./modules/passkey)
 - [Recovery Module](./modules/recovery/)
 
 ## Examples
 
-- [Safe + 4337 + Passkeys](./examples/4337-passkeys)
 - [4337 Gas Metering](./examples/4337-gas-metering)
 
 ## Security and Liability
