@@ -2,9 +2,14 @@
 
 This changelog only contains changes starting from version 0.2.0
 
-# Version: Unreleased
+# Unreleased
 
 ## Changes
+
+### Security
+
+- Documented that user operations are executed through the Safe's module path, so the Safe's transaction guard does not apply to them.
+- Documented that owner ECDSA keys should not be considered secure, as ECDSA signatures over secp256k1 and P-256 are no longer considered secure. User operation signatures are checked with the Safe's `checkSignatures`, which accepts ECDSA signatures from owners and contract signatures from contract owners. The contracts are unchanged.
 
 ### General
 

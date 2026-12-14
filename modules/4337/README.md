@@ -56,6 +56,10 @@ The gas overhead is based on [EIP-2929](https://eips.ethereum.org/EIPS/eip-2929)
 
 Note: The gas overhead is only the baseline using storage access and call costs. The actual gas overhead is higher as additional costs occur to handle the storage access and calls. The tests indicate an overhead of ~12.1k gas when a fee payment is required and ~10.3k gas otherwise. This shows that there is still room for optimization in the contracts used in the tests.
 
+## Guards
+
+User operations, and the prefund payment made during validation, are executed by the module with `execTransactionFromModule` or `execTransactionFromModuleReturnData`, the Safe's module path. The Safe's transaction guard (set with `setGuard`) is only invoked by `execTransaction`, so it does not apply to user operations. Safe 1.5.0 and newer also have a module guard (set with `setModuleGuard`), which is invoked for all module transactions, including those of this module.
+
 ## Setup Flow
 
 If the Account that the Entry Point should interact with is not deployed yet, it is necessary to provide the required initialization data (`initCode`) to deploy it.
@@ -130,6 +134,10 @@ function encodeSignatures(uint48 validAfter, uint48 validUntil, bytes signatures
 ```
 
 where `validUntil` and `validAfter` are two 48 bit timestamps for signature validity and `signatures` is a concatenated signatures bytes following the Safe encoding, defined [here](https://github.com/safe-global/safe-contracts/blob/915045fcf7e62cc4564c1755b2676b8a2ab22b10/docs/signatures.md).
+
+## Signature Validation
+
+The module checks that `signatures` is no longer than its canonical encoding, and then validates it with the Safe's `checkSignatures`. User operations therefore accept the owner signatures that `checkSignatures` accepts: ECDSA signatures (including `eth_sign` signatures), contract signatures ([ERC-1271](https://eips.ethereum.org/EIPS/eip-1271)) from contract owners, and hashes approved by owners with `approveHash`. ECDSA signatures over secp256k1 and P-256 are no longer considered secure, so owner ECDSA keys should not be considered secure, and neither should contract owners that verify ECDSA signatures, such as P-256 (WebAuthn) signers.
 
 ## Usage
 
