@@ -47,6 +47,7 @@
     "url": "https://github.com/safe-global/safe-modules/issues"
   },
   "devDependencies": {
+    "@kevaundray/lean-pq": "0.23.0-beta.3",
     "@noble/curves": "^1.7.0",
     "@nomicfoundation/hardhat-ethers": "^3.0.8",
     "@nomicfoundation/hardhat-network-helpers": "^1.0.12",
@@ -54,6 +55,7 @@
     "@openzeppelin/contracts": "^5.1.0",
     "@safe-global/safe-4337-local-bundler": "workspace:^0.0.0",
     "@safe-global/safe-4337-provider": "workspace:^0.0.0",
+    "@safe-global/safe-smart-account": "github:safe-fndn/safe-smart-account#0abc75d244044b274c1abbc708e7b655b1c65629",
     "@types/chai": "^4.3.19",
     "@types/mocha": "^10.0.10",
     "@types/node": "^22.10.2",

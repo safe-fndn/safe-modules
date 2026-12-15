@@ -109,7 +109,9 @@ describe('Singleton Signers [@4337]', () => {
       false,
       {
         initCode,
-        verificationGasLimit: 600000,
+        // Deploying the Safe needs about 1.72M verification gas on current Geth (new storage slots cost much more
+        // gas there), so the limit leaves a clear margin.
+        verificationGasLimit: 2_500_000,
       },
     )
     const opHash = await validator.getOperationHash(
