@@ -1,8 +1,12 @@
 # Changelog
 
-# Version: Unreleased
+# Unreleased
 
 ## Changes
+
+### Security
+
+- Documented that guardian ECDSA keys should not be considered secure, as ECDSA signatures over secp256k1 are no longer considered secure. Guardian signatures are checked with `SignatureChecker`, which accepts ECDSA signatures. The contracts are unchanged.
 
 ### General
 
