@@ -139,6 +139,47 @@ where `validUntil` and `validAfter` are two 48 bit timestamps for signature vali
 
 The module checks that `signatures` is no longer than its canonical encoding, and then validates it with the Safe's `checkSignatures`. User operations therefore accept the owner signatures that `checkSignatures` accepts: ECDSA signatures (including `eth_sign` signatures), contract signatures ([ERC-1271](https://eips.ethereum.org/EIPS/eip-1271)) from contract owners, and hashes approved by owners with `approveHash`. ECDSA signatures over secp256k1 and P-256 are no longer considered secure, so owner ECDSA keys should not be considered secure, and neither should contract owners that verify ECDSA signatures, such as P-256 (WebAuthn) signers.
 
+## Gas Limits for leanSPHINCS Owners
+
+A Safe owner can be a leanSPHINCS signer: a contract that verifies leanSPHINCS signatures through [EIP-1271](https://eips.ethereum.org/EIPS/eip-1271). Each of its signatures adds 5743 bytes to the user operation signature and is verified on-chain during validation, so user operations of Safes with leanSPHINCS owners need a higher `verificationGasLimit` and `preVerificationGas` than those of Safes with ECDSA owners. The `callGasLimit` doesn't depend on the owners.
+
+The values below are indicative. They were measured with EntryPoint v0.7, for a native transfer in the first user operation of a Safe, under both the Cancun and the Amsterdam gas schedules. Each cell shows Cancun / Amsterdam.
+
+### Measured Gas
+
+| Owners | Safe         | Verification gas, Safe 1.4.1 | Verification gas, Safe 1.5.0 and newer | Pre-verification gas | `handleOps` calldata |
+| ------ | ------------ | ---------------------------: | -------------------------------------: | -------------------: | -------------------: |
+| 1 of 1 | deployed     |            222,000 / 304,000 |                      240,000 / 322,000 |    135,000 / 230,000 |          6,500 bytes |
+| 1 of 1 | not deployed |          483,000 / 1,479,000 |                    492,000 / 1,423,000 |    139,000 / 234,000 |          7,172 bytes |
+| 2 of 2 | deployed     |            350,000 / 433,000 |                      385,000 / 468,000 |    227,000 / 321,000 |         12,260 bytes |
+| 2 of 2 | not deployed |          633,000 / 1,717,000 |                    657,000 / 1,678,000 |    232,000 / 325,000 |         12,964 bytes |
+
+Estimate the verification gas with valid signatures: a leanSPHINCS signature of another message is rejected early, so a placeholder signature underestimates it.
+
+The verification gas of a Safe's later user operations is lower, since the first one also stores the Safe's nonce and deposit in the EntryPoint:
+
+| Owners | Safe 1.4.1, Cancun / Amsterdam | Safe 1.5.0 and newer, Cancun / Amsterdam |
+| ------ | -----------------------------: | ---------------------------------------: |
+| 1 of 1 |              187,000 / 206,000 |                        206,000 / 224,000 |
+| 2 of 2 |              316,000 / 335,000 |                        350,000 / 370,000 |
+
+Under Amsterdam, the [EIP-7976](https://eips.ethereum.org/EIPS/eip-7976) calldata floor sets the gas of these later `handleOps` transactions, so their pre-verification gas needs to cover up to 226,000 gas with one leanSPHINCS owner and 466,000 gas with two.
+
+### Recommended Limits
+
+These are the measured values for the more expensive Safe version, with a margin of at least 20%. The `preVerificationGas` also covers later user operations.
+
+| Owners | Safe         | `verificationGasLimit`, Cancun / Amsterdam | `preVerificationGas`, Cancun / Amsterdam |
+| ------ | ------------ | -----------------------------------------: | ---------------------------------------: |
+| 1 of 1 | deployed     |                          290,000 / 390,000 |                        170,000 / 290,000 |
+| 1 of 1 | not deployed |                        600,000 / 1,780,000 |                        170,000 / 290,000 |
+| 2 of 2 | deployed     |                          470,000 / 570,000 |                        280,000 / 560,000 |
+| 2 of 2 | not deployed |                        790,000 / 2,100,000 |                        280,000 / 560,000 |
+
+Deploying a Safe writes new state, so the limits for a Safe that isn't deployed yet only hold on chains that price new state like one of the two schedules.
+
+On L2s, `preVerificationGas` may also include an L1 data fee, which the bundler computes.
+
 ## Usage
 
 ### Install Requirements With PNPM:

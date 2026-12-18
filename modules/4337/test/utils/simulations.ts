@@ -23,9 +23,6 @@ export interface GasOverheads {
 
   // The expected bundle size, used to split per-bundle overhead between all ops.
   bundleSize: number
-
-  // The expected length of the userOp signature.
-  sigSize: number
 }
 
 /**
@@ -33,9 +30,11 @@ export interface GasOverheads {
  * preVerificationGas (by definition) is the cost overhead that can't be calculated on-chain.
  * it is based on parameters that are defined by the Ethereum protocol for external transactions.
  * @param userOp - The Safe user operation.
+ * @param signature - The Safe signatures of the user operation, or a placeholder with the same length (zero and non-zero
+ *   bytes are priced differently, so non-zero placeholder bytes give an upper bound).
  * @returns The gas cost as a bigint.
  */
-export const calcPreVerificationGas = (userOp: SafeUserOperation): bigint => {
+export const calcPreVerificationGas = (userOp: SafeUserOperation, signature: string = PLACEHOLDER_SIGNATURE): bigint => {
   const gasOverheads: GasOverheads = {
     fixed: 21000,
     perUserOp: 18300,
@@ -43,7 +42,6 @@ export const calcPreVerificationGas = (userOp: SafeUserOperation): bigint => {
     zeroByte: 4,
     nonZeroByte: 16,
     bundleSize: 1,
-    sigSize: 65,
   }
   const op: SafeUserOperation = {
     // dummy values, in case the UserOp is incomplete.
@@ -51,7 +49,7 @@ export const calcPreVerificationGas = (userOp: SafeUserOperation): bigint => {
     preVerificationGas: 21000, // dummy value, just for calldata cost
   }
 
-  const packed = buildPackedUserOperationFromSafeUserOperation({ safeOp: op, signature: PLACEHOLDER_SIGNATURE })
+  const packed = buildPackedUserOperationFromSafeUserOperation({ safeOp: op, signature })
   const encoded = ethers.toBeArray(
     ethers.AbiCoder.defaultAbiCoder().encode(
       ['address', 'uint256', 'bytes', 'bytes', 'bytes32', 'uint256', 'bytes32', 'bytes', 'bytes'],
@@ -123,6 +121,21 @@ export const calcVerificationGasAndCallGasLimit = (userOperation: SafeUserOperat
   return { verificationGasLimit, callGasLimit }
 }
 
+export interface EstimateUserOpGasOptions {
+  /**
+   * The Safe signatures that the user operation is estimated with, or a placeholder with the same length: it sets the
+   * calldata cost in the pre-verification gas, and it is simulated unless `signSafeOp` is given. Defaults to a 65-byte
+   * ECDSA signature.
+   */
+  placeholderSignature?: string
+  /**
+   * Signs the simulated user operation (which has the estimated pre-verification gas and fees) with the Safe owners.
+   * For owners whose verification gas depends on the signature being valid, such as leanSPHINCS owners: their
+   * verification stops early for a signature of another message.
+   */
+  signSafeOp?: (safeOp: SafeUserOperation) => Promise<string>
+}
+
 /**
  * Estimates gas for a user operation on a Safe account.
  *
@@ -138,6 +151,7 @@ export const calcVerificationGasAndCallGasLimit = (userOperation: SafeUserOperat
  * @param entryPointSimulations - An instance of EntryPointSimulations contract for simulating operations.
  * @param safeOp - The Safe user operation to estimate gas for.
  * @param entryPointAddress - The address of the EntryPoint contract.
+ * @param options - The signatures to estimate with, see {@link EstimateUserOpGasOptions}.
  *
  * @returns A promise that resolves to an EstimateUserOpGasResult object containing:
  *   - preVerificationGas: The gas required for pre-verification steps.
@@ -154,16 +168,18 @@ export const estimateUserOperationGas = async (
   entryPointSimulations: EntryPointSimulations,
   safeOp: SafeUserOperation,
   entryPointAddress: string,
+  { placeholderSignature = PLACEHOLDER_SIGNATURE, signSafeOp }: EstimateUserOpGasOptions = {},
 ): Promise<EstimateUserOpGasResult> => {
   const feeData = await provider.getFeeData()
   if (!feeData.maxFeePerGas || !feeData.maxPriorityFeePerGas) {
     throw new Error('Fee data is missing')
   }
   const opWithGasData = { ...safeOp, maxFeePerGas: feeData.maxFeePerGas, maxPriorityFeePerGas: feeData.maxPriorityFeePerGas }
-  const preVerificationGas = calcPreVerificationGas(safeOp)
+  const preVerificationGas = calcPreVerificationGas(safeOp, placeholderSignature)
   opWithGasData.preVerificationGas = preVerificationGas
 
-  const packedUserOp = buildPackedUserOperationFromSafeUserOperation({ safeOp: opWithGasData, signature: PLACEHOLDER_SIGNATURE })
+  const signature = signSafeOp ? await signSafeOp(opWithGasData) : placeholderSignature
+  const packedUserOp = buildPackedUserOperationFromSafeUserOperation({ safeOp: opWithGasData, signature })
   const encodedSimulateHandleOp = entryPointSimulations.interface.encodeFunctionData('simulateHandleOp', [
     packedUserOp,
     ethers.ZeroAddress,
