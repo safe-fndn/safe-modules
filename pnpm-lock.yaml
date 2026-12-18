@@ -97,6 +97,9 @@ importers:
         specifier: 1.4.1-2
         version: 1.4.1-2(ethers@6.13.4(bufferutil@4.0.8)(utf-8-validate@5.0.10))
     devDependencies:
+      '@kevaundray/lean-pq':
+        specifier: 0.23.0-beta.3
+        version: 0.23.0-beta.3
       '@noble/curves':
         specifier: ^1.7.0
         version: 1.7.0
@@ -108,7 +111,7 @@ importers:
         version: 1.0.12(hardhat@2.22.17(bufferutil@4.0.8)(ts-node@10.9.2(@swc/core@1.7.35)(@types/node@22.10.2)(typescript@5.7.2))(typescript@5.7.2)(utf-8-validate@5.0.10))
       '@nomicfoundation/hardhat-toolbox':
         specifier: ^5.0.0
-        version: 5.0.0(2f4dlnyiuwwiurtlriltfi2jia)
+        version: 5.0.0(mnrgi2pid6irv7i5kosvfo7xru)
       '@openzeppelin/contracts':
         specifier: ^5.1.0
         version: 5.1.0
@@ -118,6 +121,9 @@ importers:
       '@safe-global/safe-4337-provider':
         specifier: workspace:^0.0.0
         version: link:../../packages/4337-provider
+      '@safe-global/safe-smart-account':
+        specifier: github:safe-fndn/safe-smart-account#0abc75d244044b274c1abbc708e7b655b1c65629
+        version: https://codeload.github.com/safe-fndn/safe-smart-account/tar.gz/0abc75d244044b274c1abbc708e7b655b1c65629
       '@types/chai':
         specifier: ^4.3.19
         version: 4.3.20
@@ -177,7 +183,7 @@ importers:
         version: 1.0.12(hardhat@2.22.17(bufferutil@4.0.8)(ts-node@10.9.2(@swc/core@1.7.35)(@types/node@22.10.2)(typescript@5.7.2))(typescript@5.7.2)(utf-8-validate@5.0.10))
       '@nomicfoundation/hardhat-toolbox':
         specifier: ^5.0.0
-        version: 5.0.0(2f4dlnyiuwwiurtlriltfi2jia)
+        version: 5.0.0(mnrgi2pid6irv7i5kosvfo7xru)
       '@openzeppelin/contracts':
         specifier: ^5.0.2
         version: 5.0.2
@@ -253,7 +259,7 @@ importers:
         version: 3.0.8(ethers@6.13.4(bufferutil@4.0.8)(utf-8-validate@5.0.10))(hardhat@2.22.17(bufferutil@4.0.8)(ts-node@10.9.2(@swc/core@1.7.35)(@types/node@22.10.2)(typescript@5.7.2))(typescript@5.7.2)(utf-8-validate@5.0.10))
       '@nomicfoundation/hardhat-toolbox':
         specifier: ^5.0.0
-        version: 5.0.0(2f4dlnyiuwwiurtlriltfi2jia)
+        version: 5.0.0(mnrgi2pid6irv7i5kosvfo7xru)
       '@types/node':
         specifier: ^22.10.2
         version: 22.10.2
@@ -289,7 +295,7 @@ importers:
         version: 0.7.0
       '@nomicfoundation/hardhat-toolbox':
         specifier: ^5.0.0
-        version: 5.0.0(2f4dlnyiuwwiurtlriltfi2jia)
+        version: 5.0.0(mnrgi2pid6irv7i5kosvfo7xru)
       '@safe-global/safe-4337-provider':
         specifier: workspace:^0.0.0
         version: link:../4337-provider
@@ -1445,6 +1451,52 @@ packages:
   '@jridgewell/trace-mapping@0.3.9':
     resolution: {integrity: sha512-3Belt6tdc8bPgAtbcmdtNJlirVoTmEb5e2gC94PnkwEW9jI6CAHUeoG85tjWP5WquqfavoMtMwiG4P926ZKKuQ==}
 
+  '@kevaundray/lean-pq-darwin-arm64@0.23.0-beta.3':
+    resolution: {integrity: sha512-Nkv5tlU71xMd8rCF5wC76IWDDoe6wTBUY03nbPjht+XkP1xWBkbY49SLkqxZH3YxGW54GN93heGk1Q1lhVcwaQ==}
+    engines: {node: '>=18.17.0'}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@kevaundray/lean-pq-darwin-x64@0.23.0-beta.3':
+    resolution: {integrity: sha512-5TxmVlPhdOa9ZVuUuIne3a77VFIUrzPexylN8uze7pyeWQSDVUueaxTtldU700BN2QX9CWQJWS93OlMNKzIDLg==}
+    engines: {node: '>=18.17.0'}
+    cpu: [x64]
+    os: [darwin]
+
+  '@kevaundray/lean-pq-linux-arm64-gnu@0.23.0-beta.3':
+    resolution: {integrity: sha512-BnbygFrlDcsKGRoX/OEqstUPIXSjhyKrx/mhKNNekG8DyVuVW9VvVToTQ7zi+rFJg+ocPsqO7NzOI3EVAi2m/A==}
+    engines: {node: '>=18.17.0'}
+    cpu: [arm64]
+    os: [linux]
+
+  '@kevaundray/lean-pq-linux-arm64-musl@0.23.0-beta.3':
+    resolution: {integrity: sha512-5a3AffEH63XHZV0cVZYvc4GlnUxXGW/D4gyjHzij+TEAKJ7EcomcP4QirZ5LdX6M9Vdqz1IbRaP9mtv4x3f3xg==}
+    engines: {node: '>=18.17.0'}
+    cpu: [arm64]
+    os: [linux]
+
+  '@kevaundray/lean-pq-linux-x64-gnu@0.23.0-beta.3':
+    resolution: {integrity: sha512-M07dhBxZFqA2I6Kp6t1gPBOxUhxeJ7dTGbvapL8nLZ8cUHwyFhu6kwi3LqGqz5uo0TT1dH6X1y7HC6DzC0q4Qw==}
+    engines: {node: '>=18.17.0'}
+    cpu: [x64]
+    os: [linux]
+
+  '@kevaundray/lean-pq-linux-x64-musl@0.23.0-beta.3':
+    resolution: {integrity: sha512-TL6plw2jW+Zy/5aJDxugTZs6CeLev5BXn0PcAhi2ax9XVAMkqtIOwYYVRjzlQN6bMLU77hyxD85OHlipNFY2mw==}
+    engines: {node: '>=18.17.0'}
+    cpu: [x64]
+    os: [linux]
+
+  '@kevaundray/lean-pq-win32-x64-msvc@0.23.0-beta.3':
+    resolution: {integrity: sha512-BCPE+ZHN1pyAIcQWP0CCKsw0bWIhsqgIBnX42JcHnhCjMJQOTXuM3Cv+tLJmuRfpZuBveyL0eH7CkOLkY/+R+Q==}
+    engines: {node: '>=18.17.0'}
+    cpu: [x64]
+    os: [win32]
+
+  '@kevaundray/lean-pq@0.23.0-beta.3':
+    resolution: {integrity: sha512-6MkS2NVK3wFnbIHide+HXq3RkYWmJdVtnIkqM7GRs/QTu+0egJlPmJ3g5NDyP7j9IFDnLVdViTH4qU+u980IuA==}
+    engines: {node: '>=18.17.0'}
+
   '@lit-labs/ssr-dom-shim@1.2.1':
     resolution: {integrity: sha512-wx4aBmgeGvFmOKucFKY+8VFJSYZxs9poN3SDNQFF6lT6NrQUnHiPB2PWz2sc4ieEcAaYYzN+1uWahEeTq2aRIQ==}
 
@@ -2145,6 +2197,10 @@ packages:
   '@safe-global/safe-gateway-typescript-sdk@3.22.2':
     resolution: {integrity: sha512-Y0yAxRaB98LFp2Dm+ACZqBSdAmI3FlpH/LjxOZ94g/ouuDJecSq0iR26XZ5QDuEL8Rf+L4jBJaoDC08CD0KkJw==}
     engines: {node: '>=16'}
+
+  '@safe-global/safe-smart-account@https://codeload.github.com/safe-fndn/safe-smart-account/tar.gz/0abc75d244044b274c1abbc708e7b655b1c65629':
+    resolution: {tarball: https://codeload.github.com/safe-fndn/safe-smart-account/tar.gz/0abc75d244044b274c1abbc708e7b655b1c65629}
+    version: 1.5.0
 
   '@scure/base@1.1.9':
     resolution: {integrity: sha512-8YKhl8GHiNI/pU2VMaofa2Tor7PJRAjwQLBBuilkJ9L5+13yVbC7JO/wS7piioAvPSwR3JKM1IJ/u4xQzbcXKg==}
@@ -8584,6 +8640,37 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.5.0
 
+  '@kevaundray/lean-pq-darwin-arm64@0.23.0-beta.3':
+    optional: true
+
+  '@kevaundray/lean-pq-darwin-x64@0.23.0-beta.3':
+    optional: true
+
+  '@kevaundray/lean-pq-linux-arm64-gnu@0.23.0-beta.3':
+    optional: true
+
+  '@kevaundray/lean-pq-linux-arm64-musl@0.23.0-beta.3':
+    optional: true
+
+  '@kevaundray/lean-pq-linux-x64-gnu@0.23.0-beta.3':
+    optional: true
+
+  '@kevaundray/lean-pq-linux-x64-musl@0.23.0-beta.3':
+    optional: true
+
+  '@kevaundray/lean-pq-win32-x64-msvc@0.23.0-beta.3':
+    optional: true
+
+  '@kevaundray/lean-pq@0.23.0-beta.3':
+    optionalDependencies:
+      '@kevaundray/lean-pq-darwin-arm64': 0.23.0-beta.3
+      '@kevaundray/lean-pq-darwin-x64': 0.23.0-beta.3
+      '@kevaundray/lean-pq-linux-arm64-gnu': 0.23.0-beta.3
+      '@kevaundray/lean-pq-linux-arm64-musl': 0.23.0-beta.3
+      '@kevaundray/lean-pq-linux-x64-gnu': 0.23.0-beta.3
+      '@kevaundray/lean-pq-linux-x64-musl': 0.23.0-beta.3
+      '@kevaundray/lean-pq-win32-x64-msvc': 0.23.0-beta.3
+
   '@lit-labs/ssr-dom-shim@1.2.1': {}
 
   '@lit/reactive-element@1.6.3':
@@ -9039,7 +9126,7 @@ snapshots:
       ethereumjs-util: 7.1.5
       hardhat: 2.22.17(bufferutil@4.0.8)(ts-node@10.9.2(@swc/core@1.7.35)(@types/node@22.10.2)(typescript@5.7.2))(typescript@5.7.2)(utf-8-validate@5.0.10)
 
-  '@nomicfoundation/hardhat-toolbox@5.0.0(2f4dlnyiuwwiurtlriltfi2jia)':
+  '@nomicfoundation/hardhat-toolbox@5.0.0(mnrgi2pid6irv7i5kosvfo7xru)':
     dependencies:
       '@nomicfoundation/hardhat-chai-matchers': 2.0.8(@nomicfoundation/hardhat-ethers@3.0.8(ethers@6.13.4(bufferutil@4.0.8)(utf-8-validate@5.0.10))(hardhat@2.22.17(bufferutil@4.0.8)(ts-node@10.9.2(@swc/core@1.7.35)(@types/node@22.10.2)(typescript@5.7.2))(typescript@5.7.2)(utf-8-validate@5.0.10)))(chai@4.5.0)(ethers@6.13.4(bufferutil@4.0.8)(utf-8-validate@5.0.10))(hardhat@2.22.17(bufferutil@4.0.8)(ts-node@10.9.2(@swc/core@1.7.35)(@types/node@22.10.2)(typescript@5.7.2))(typescript@5.7.2)(utf-8-validate@5.0.10))
       '@nomicfoundation/hardhat-ethers': 3.0.8(ethers@6.13.4(bufferutil@4.0.8)(utf-8-validate@5.0.10))(hardhat@2.22.17(bufferutil@4.0.8)(ts-node@10.9.2(@swc/core@1.7.35)(@types/node@22.10.2)(typescript@5.7.2))(typescript@5.7.2)(utf-8-validate@5.0.10))
@@ -9605,6 +9692,8 @@ snapshots:
       semver: 7.6.3
 
   '@safe-global/safe-gateway-typescript-sdk@3.22.2': {}
+
+  '@safe-global/safe-smart-account@https://codeload.github.com/safe-fndn/safe-smart-account/tar.gz/0abc75d244044b274c1abbc708e7b655b1c65629': {}
 
   '@scure/base@1.1.9': {}
 

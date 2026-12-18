@@ -66,6 +66,9 @@ describe('Local Bundler [@4337]', () => {
       false,
       {
         initCode: safe.getInitCode(),
+        // Deploying the Safe needs about 1.13M verification gas on current Geth (new storage slots cost much more
+        // gas there), so the limit leaves a clear margin.
+        verificationGasLimit: 2_000_000,
         validAfter,
         validUntil,
       },
