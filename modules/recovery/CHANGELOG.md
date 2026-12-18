@@ -8,10 +8,6 @@
 
 - Documented that guardian ECDSA keys should not be considered secure, as ECDSA signatures over secp256k1 are no longer considered secure. Guardian signatures are checked with `SignatureChecker`, which accepts ECDSA signatures. The contracts are unchanged.
 
-### General
-
-- Using the [`safe-singleton-factory`](https://github.com/safe-global/safe-singleton-factory) to deploy contracts.
-
 # Version 0.1.0
 
 ## Compiler settings

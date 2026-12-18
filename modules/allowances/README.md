@@ -130,6 +130,8 @@ pnpm build
 
 ## Deploying and verifying contracts
 
+The contracts are deployed with `CREATE2` through the [EIP-7997](https://eips.ethereum.org/EIPS/eip-7997) deterministic deployment factory at `0x4e59b44847b379578588920cA78FbF26c0B4956C`. The deployment fails on networks where the factory doesn't exist, or where the code at its address isn't the runtime code required by EIP-7997.
+
 Specify all the necessary environment variables in `.env`, following the `.env.sample` file.
 
 ```bash

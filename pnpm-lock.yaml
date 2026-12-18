@@ -8,9 +8,6 @@ importers:
 
   .:
     devDependencies:
-      '@safe-global/safe-singleton-factory':
-        specifier: ^1.0.36
-        version: 1.0.36
       '@typescript-eslint/eslint-plugin':
         specifier: ^7.12.0
         version: 7.18.0(@typescript-eslint/parser@7.18.0(eslint@8.57.1)(typescript@5.7.2))(eslint@8.57.1)(typescript@5.7.2)
@@ -2148,9 +2145,6 @@ packages:
   '@safe-global/safe-gateway-typescript-sdk@3.22.2':
     resolution: {integrity: sha512-Y0yAxRaB98LFp2Dm+ACZqBSdAmI3FlpH/LjxOZ94g/ouuDJecSq0iR26XZ5QDuEL8Rf+L4jBJaoDC08CD0KkJw==}
     engines: {node: '>=16'}
-
-  '@safe-global/safe-singleton-factory@1.0.36':
-    resolution: {integrity: sha512-IlX7t6XkpbauDVJcMBtm0tuB3YT8g7rhqo4H8IMsvgla5d3hRRYQgh2QK/PaaJ9sQ4CrSmQ6dgFi0CngSVScOA==}
 
   '@scure/base@1.1.9':
     resolution: {integrity: sha512-8YKhl8GHiNI/pU2VMaofa2Tor7PJRAjwQLBBuilkJ9L5+13yVbC7JO/wS7piioAvPSwR3JKM1IJ/u4xQzbcXKg==}
@@ -9611,8 +9605,6 @@ snapshots:
       semver: 7.6.3
 
   '@safe-global/safe-gateway-typescript-sdk@3.22.2': {}
-
-  '@safe-global/safe-singleton-factory@1.0.36': {}
 
   '@scure/base@1.1.9': {}
 

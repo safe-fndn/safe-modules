@@ -181,6 +181,8 @@ To add support for a new network follow the steps of the Deploy section and crea
 
 This will deploy the contracts deterministically and verify the contracts on etherscan and sourcify.
 
+The contracts are deployed with `CREATE2` through the [EIP-7997](https://eips.ethereum.org/EIPS/eip-7997) deterministic deployment factory at `0x4e59b44847b379578588920cA78FbF26c0B4956C`. The deployment fails on networks where the factory doesn't exist, or where the code at its address isn't the runtime code required by EIP-7997.
+
 Preparation:
 
 - Set `MNEMONIC` in `.env`
