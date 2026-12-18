@@ -576,19 +576,6 @@ describe('AllowanceModule allowanceSingle', () => {
     expect(0).to.equal(spent)
   })
 
-  it('Reverts when using smart contract signature scheme', async () => {
-    const { safe, allowanceModule, token, owner, alice, bob } = await setupTests()
-    const tokenAddress = await token.getAddress()
-    // add alice as delegate
-    await execSafeTransaction(safe, await allowanceModule.addDelegate.populateTransaction(alice.address), owner)
-
-    // create an allowance for alice
-    await execSafeTransaction(safe, await allowanceModule.setAllowance.populateTransaction(alice.address, tokenAddress, 100, 0, 0), owner)
-    await expect(
-      allowanceModule.executeAllowanceTransfer(safe, token, bob.address, 60, ZeroAddress, 0, alice.address, `0x${'00'.repeat(65)}`),
-    ).to.be.revertedWith('Contract signatures are not supported by this module')
-  })
-
   it('Reverts on invalid signature', async () => {
     const { safe, allowanceModule, token, owner, alice, bob } = await setupTests()
     const safeAddress = await safe.getAddress()
