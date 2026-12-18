@@ -319,12 +319,16 @@ describe('AllowanceModule contractSignature', () => {
   it('Reverts on signatures longer than 65 bytes that are not contract signatures', async () => {
     const { safe, allowanceModule, token, bob, charlie, signerAddress } = await setupTests()
 
-    for (const v of ['01', '1b', '1f']) {
+    for (const [v, message] of [
+      ['01', 'signatures.length == 65'],
+      ['1b', 'v == 0 || v == 1'],
+      ['1f', 'v == 0 || v == 1'],
+    ]) {
       await expect(
         allowanceModule
           .connect(charlie)
           .executeAllowanceTransfer(safe, token, bob.address, 60, token, 0, signerAddress, `0x${'00'.repeat(64)}${v}${'00'.repeat(32)}`),
-      ).to.be.revertedWith('signatures.length == 65')
+      ).to.be.revertedWith(message)
     }
   })
 

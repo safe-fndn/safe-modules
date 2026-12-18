@@ -13,7 +13,6 @@ describe('AllowanceModule nonceOverflow', () => {
   it('Should revert on nonce overflow', async () => {
     const { safe, allowanceModule, token, owner, alice, bob } = await setupTests()
 
-    const { chainId } = await hre.ethers.provider.getNetwork()
     const safeAddress = await safe.getAddress()
     const tokenAddress = await token.getAddress()
     const allowanceAddress = await allowanceModule.getAddress()
@@ -47,43 +46,10 @@ describe('AllowanceModule nonceOverflow', () => {
 
     // 3. Verify that doing another transfer will revert on a nonce overflow.
     const transferAmount = 10
-    const signature = await alice.signTypedData(
-      {
-        chainId,
-        verifyingContract: allowanceAddress,
-      },
-      {
-        AllowanceTransfer: [
-          { type: 'address', name: 'safe' },
-          { type: 'address', name: 'token' },
-          { type: 'address', name: 'to' },
-          { type: 'uint96', name: 'amount' },
-          { type: 'address', name: 'paymentToken' },
-          { type: 'uint96', name: 'payment' },
-          { type: 'uint16', name: 'nonce' },
-        ],
-      },
-      {
-        safe: safeAddress,
-        token: tokenAddress,
-        to: bob.address,
-        amount: transferAmount,
-        paymentToken: ZeroAddress,
-        payment: 0,
-        nonce: 0xffff,
-      },
-    )
     await expect(
-      allowanceModule.executeAllowanceTransfer(
-        safeAddress,
-        tokenAddress,
-        bob.address,
-        transferAmount,
-        ZeroAddress,
-        0,
-        alice.address,
-        signature,
-      ),
+      allowanceModule
+        .connect(alice)
+        .executeAllowanceTransfer(safeAddress, tokenAddress, bob.address, transferAmount, ZeroAddress, 0, alice.address, '0x'),
     ).to.be.revertedWith('allowance.nonce != type(uint16).max (use different delegate)')
   })
 })
